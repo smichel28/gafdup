@@ -46,6 +46,8 @@ pub struct GafLine {
 
 pub fn parse_gaf_line(line: String) -> Option<GafLine> {
 
+    if line.starts_with('@') { return None; } // GAF header lines
+
     let mut line_it = line.split('\t');
 
     // strand
