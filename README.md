@@ -50,3 +50,7 @@ prop_dup_tot,prop_dup_pairs,prop_dup_frags,n_reads,n_pairs,n_frags
 By default, as in Picard, a fragment (a read whose mate is unmapped) that starts at the same
 position as a mate of a mapped pair is marked as a duplicate. Use `--no-fragment-vs-pair`
 to disable this behaviour.
+
+## Declaration of AI use
+
+The Large Language Model Claude was used to assist during the development of this tool. 
