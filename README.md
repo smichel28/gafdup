@@ -1,6 +1,6 @@
 # gafdup
 `gafdup` is a small tool to identify duplicated reads in Graph Alignment Format ([GFA](https://github.com/lh3/gfatools/blob/master/doc/rGFA.md#the-graph-alignment-format-gaf)) files. For now, 
-it has been developed and tested only on GAF files produced by `vg giraffe`. 
+it has been developed and tested only on GAF files produced by [`vg giraffe`](https://github.com/vgteam/vg). 
 
 It identifies duplicated reads by looking at the 5' end of mapped reads, following the same
 principle as duplicate-marking tools for linear reference alignments (SAM/BAM/CRAM), such as
