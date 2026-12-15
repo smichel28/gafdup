@@ -54,3 +54,7 @@ to disable this behaviour.
 ## Declaration of AI use
 
 The Large Language Model Claude was used to assist during the development of this tool. 
+
+## License
+
+gafdup software is distributed under GNU GPL 3 license.
