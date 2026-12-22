@@ -47,17 +47,24 @@ fn leading_insertion_in_cs(cs_field: &str) -> usize {
 // 5' position of a mate mapped to a graph
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct MateKey {
-    pub node: u32, // first node it touches
-    pub forward: bool, // orientation of the node
-    pub pos: i32,  // 5' position (taking in account insertions at the start of the read)
+    // the node id and orientation are jointly saved into one unsigned integer
+    // of 32 bits: the first bit (on the right) contains the orientation, and the 31
+    // other bits are used to save the node id, which must therefore be smaller than 
+    // or equal to 2^31 - 1
+    pub node_strand: u32, // (first node it touches << 1) | orientation of the node (1 = forward)
+
+    pub pos: i32,  // 5' position (taking into account insertions at the start of the read)
 }
+
+// one bit of the u32 is used for the orientation of the node
+const MAX_NODE_ID: u32 = u32::MAX >> 1;   // 2^31 - 1
 
 // Info of a gaf line
 #[derive(Debug)]
 pub struct GafLine {
     pub key: MateKey,
     pub score: Option<i32>, // alignment score
-    pub mate: Option<(bool, String)>, // (true = firts mate, name of mate), None if no mate
+    pub mate: Option<(bool, String)>, // (true = first mate, name of mate), None if no mate
 }
 
 pub fn parse_gaf_line(line: String) -> Option<GafLine> {
@@ -74,7 +81,7 @@ pub fn parse_gaf_line(line: String) -> Option<GafLine> {
     // nodes where the read maps
     let path = line_it.next().expect("Missing column 6");
 
-    if path == "*" {return None;} // read hasnt mapped
+    if path == "*" {return None;} // read hasn't mapped
             
     // direction on the first node
     let forward: bool = path.starts_with(">");
@@ -84,12 +91,15 @@ pub fn parse_gaf_line(line: String) -> Option<GafLine> {
         .map_or(path.len(), |i| i + 1);
     let first_node: u32 = path[1..end_of_first_node_in_path].parse().unwrap();
 
+    // checks that the node id <= 2^31 - 1
+    assert!(first_node <= MAX_NODE_ID, "node id {first_node} >= 2^31 is not supported");
+
     // position in the first node
     let start_pos_in_path: i32 = line_it.nth(1).expect("Missing column 8").parse().unwrap();
 
     let mut read_quality: Option<i32> = None;
     let mut size_of_leading_insertion: Option<i32> = None;
-    let mut mate: Option<(bool, String)> = None; // (true = firts mate, name of mate)
+    let mut mate: Option<(bool, String)> = None; // (true = first mate, name of mate)
     for elem in line_it.skip(4) {
         if let Some(cs) = elem.strip_prefix("cs:Z:") {
             size_of_leading_insertion = Some(leading_insertion_in_cs(cs) as i32);
@@ -107,7 +117,7 @@ pub fn parse_gaf_line(line: String) -> Option<GafLine> {
         Is this GAF produced by vg giraffe?");
 
     Some(GafLine{
-        key: MateKey{node: first_node, forward, pos: start_pos_in_path - size_of_leading_insertion},
+        key: MateKey{node_strand: (first_node << 1) | forward as u32, pos: start_pos_in_path - size_of_leading_insertion},
         score: read_quality,
         mate})
 }
